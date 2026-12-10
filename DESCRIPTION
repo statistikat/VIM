@@ -75,7 +75,7 @@ Description: Provides methods for imputation and visualization of
     univariate, bivariate and multivariate plots.
     The package further provides several imputation methods,
     including efficient implementations of k-nearest neighbour and hot-deck
-    imputation (Kowarik and Templ 2013, <doi:10.18637/jss.v074.i07>),
+    imputation (Kowarik and Templ 2016, <doi:10.18637/jss.v074.i07>),
     iterative robust model-based multiple
     imputation (Templ 2011, <doi:10.1016/j.csda.2011.04.012>;
     Templ 2023, <doi:10.3390/math11122729>), and machine learning–based

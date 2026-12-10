@@ -43,6 +43,12 @@
 - Gower entry points now validate weights, dimensions and native metadata before
   distance computation. Weights follow selected columns; excluded columns no
   longer contribute to the weight total. Invalid inputs raise errors (#115).
+- `hotdeck()`: values recoded as missing through `makeNA` no longer serve as donors. Ties in
+  `ord_var` keep the input row order, also after the missing values of a previous target were
+  removed. When the sequential search leaves unresolved rows, one eligible donor is sampled from
+  the group for those rows, with a warning if `ord_var` was supplied. The donor lookup is faster.
+- `matchImpute()` validates its inputs and carries row names over. Its help page now describes
+  the matching passes step by step.
 - Added `tabiclImpute()` and `vimpute(method = "tabicl2")` for TabICL 2.2
   regression and classification, with optional dataset fine-tuning via
   `learner_params = list(tabicl2 = list(finetune = TRUE))`. Python dependencies
