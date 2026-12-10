@@ -1,6 +1,39 @@
 # VIM 7.5.1
 
 ## Changes
+- **`vimpute()` now trains each variable's model on exactly the rows in which that variable was
+  observed, in every sweep.** Two defects broke this, and both change imputed values:
+  - *First sweep.* For learners without native handling of missing predictors (`"ranger"`,
+    `"robust"`, `"regularized"`, `"gam"`, ...), a row with a still-missing predictor was removed
+    from the training data, so the first sweep fitted the complete cases only and fell back to a
+    constant (with the warning "No observed values for target ...") when there were none. Such
+    predictor cells now start at the observed median or most frequent level, as they already did
+    in the rows to be predicted. The semicontinuous two-part models follow the same rule.
+  - *Later sweeps.* From the second sweep on, the working data hold the previous sweep's
+    imputations, and the training rows were selected by `!is.na(target)`. Every model was therefore
+    refitted on its own imputed values in addition to the observed ones. Training rows are now
+    selected by the missingness pattern of the input data (and `donorcond`, as before).
+  In a dataset with 200 rows and 160 observed values per variable, the models were fitted to 80
+  and 120 rows in the first sweep and to 200 rows afterwards; they are now fitted to 160 rows
+  throughout. With `sequential = FALSE` only the first point applies.
+  - *Formula models.* The design matrix of a variable imputed through a `formula` was built from
+    the rows that are complete in every column and satisfy `donorcond`. Its first sweep therefore
+    used the complete cases only. The matrix also served as row reference for the donor scoring of
+    `uncert = "pmm"` and `"midastouch"`, so whenever it had fewer rows than the data (a missing
+    value in any other column during the first sweep, or a `donorcond`), the donors were matched
+    on the predictions of other rows. In a test with `y = 3 * x1` up to small noise, the imputed
+    values correlated 0.12 with the truth; they now correlate 0.998. The design matrix covers all
+    rows now, with the start values described above. In the rows to be predicted, a still-missing
+    predictor starts at the median or most frequent level and no longer at a random draw from
+    the observed histogram.
+  - *PMM donors without bootstrap.* With `uncert = "pmm"` or `"midastouch"`, a `"ranger"` model
+    and `boot = FALSE`, the donors are scored by the forest's out-of-bag predictions. This needs a
+    forest that was trained on exactly the observed rows, which the two defects above prevented in
+    almost every sweep; the donors then got in-sample predictions, without a message. The
+    out-of-bag scores are used throughout now. This changes the imputed values of that
+    configuration: the donor draws are wider than before. The default for `m > 1`
+    (`boot = TRUE`) scores its donors with the bootstrap refit and is not affected by this point.
+  New test `test_vimpute_training_rows.R`.
 - Fixed shared categorical encoding in `gowerD()` (#111), skipped-target option
   alignment in `kNN()` (#113), and mixed-constant alignment, including RF-added
   predictors (#114).
@@ -10,6 +43,12 @@
 - Gower entry points now validate weights, dimensions and native metadata before
   distance computation. Weights follow selected columns; excluded columns no
   longer contribute to the weight total. Invalid inputs raise errors (#115).
+- `hotdeck()`: values recoded as missing through `makeNA` no longer serve as donors. Ties in
+  `ord_var` keep the input row order, also after the missing values of a previous target were
+  removed. When the sequential search leaves unresolved rows, one eligible donor is sampled from
+  the group for those rows, with a warning if `ord_var` was supplied. The donor lookup is faster.
+- `matchImpute()` validates its inputs and carries row names over. Its help page now describes
+  the matching passes step by step.
 - Added `tabiclImpute()` and `vimpute(method = "tabicl2")` for TabICL 2.2
   regression and classification, with optional dataset fine-tuning via
   `learner_params = list(tabicl2 = list(finetune = TRUE))`. Python dependencies
