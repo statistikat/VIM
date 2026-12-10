@@ -26,6 +26,13 @@
     rows now, with the start values described above. In the rows to be predicted, a still-missing
     predictor starts at the median or most frequent level and no longer at a random draw from
     the observed histogram.
+  - *PMM donors without bootstrap.* With `uncert = "pmm"` or `"midastouch"`, a `"ranger"` model
+    and `boot = FALSE`, the donors are scored by the forest's out-of-bag predictions. This needs a
+    forest that was trained on exactly the observed rows, which the two defects above prevented in
+    almost every sweep; the donors then got in-sample predictions, without a message. The
+    out-of-bag scores are used throughout now. This changes the imputed values of that
+    configuration: the donor draws are wider than before. The default for `m > 1`
+    (`boot = TRUE`) scores its donors with the bootstrap refit and is not affected by this point.
   New test `test_vimpute_training_rows.R`.
 - Fixed shared categorical encoding in `gowerD()` (#111), skipped-target option
   alignment in `kNN()` (#113), and mixed-constant alignment, including RF-added

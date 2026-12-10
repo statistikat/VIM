@@ -146,3 +146,78 @@ res <- suppressWarnings(
 expect_equal(sum(is.na(res)), 0L)
 expect_true(cor(res$y[1:40], truth_g) > 0.95,
             info = "formula path: PMM donors not matched on their own scores")
+
+## --- (4) PMM donors of a no-bootstrap ranger fit are scored out-of-bag -------
+## pmm_observed_scores() takes the forest's out-of-bag predictions as donor
+## scores, but only if the forest was trained on exactly the observed rows.
+## Before the training-row fix the two lengths differed in every sweep (first
+## sweep: complete cases, later sweeps: all rows), so this branch was skipped
+## without a message and the donors got in-sample scores. A missing value is
+## always predicted out of sample, so its donors need out-of-sample scores as
+## well: in-sample forest scores follow the observed values too closely and
+## the donor draws become too narrow.
+
+donor_scores <- function(...) {
+  seen <- list()
+  ns <- asNamespace("VIM")
+  orig <- get("pmm_observed_scores", envir = ns)
+  wrapper <- function(learner, data_temp, obs_idx, feature_cols, target_col,
+                      ...) {
+    scores <- orig(learner = learner, data_temp = data_temp,
+                   obs_idx = obs_idx, feature_cols = feature_cols,
+                   target_col = target_col, ...)
+    forest <- get("unwrap_raw_model", envir = ns)(learner)
+    in_sample <- stats::predict(
+      forest, as.data.frame(data_temp)[obs_idx, feature_cols, drop = FALSE]
+    )$predictions
+    seen[[length(seen) + 1L]] <<- data.frame(
+      var = target_col,
+      n_scores = length(scores),
+      n_obs = length(obs_idx),
+      is_oob = isTRUE(all.equal(scores, as.numeric(forest$predictions))),
+      is_in_sample = isTRUE(all.equal(scores, as.numeric(in_sample))))
+    scores
+  }
+  unlockBinding("pmm_observed_scores", ns)
+  assign("pmm_observed_scores", wrapper, envir = ns)
+  on.exit({
+    assign("pmm_observed_scores", orig, envir = ns)
+    lockBinding("pmm_observed_scores", ns)
+  })
+  out <- suppressWarnings(vimpute(..., imp_var = FALSE, verbose = FALSE))
+  list(out = out, scores = do.call(rbind, seen))
+}
+
+## complete predictors, so that the forest can be re-predicted in the wrapper
+set.seed(4)
+h <- data.frame(x1 = rnorm(n), x2 = rnorm(n))
+h$y <- h$x1 - h$x2 + rnorm(n)
+h$y[1:40] <- NA
+
+ds <- donor_scores(h, method = "ranger", nseq = 2, eps = 0, m = 1,
+                   uncert = "pmm", boot = FALSE, seed = 1)
+expect_true(nrow(ds$scores) >= 1L, info = "donor scoring was not reached")
+expect_true(all(ds$scores$n_scores == 160L),
+            info = "no boot: one donor score per observed row")
+expect_true(all(ds$scores$is_oob),
+            info = "no boot: donor scores are not the out-of-bag predictions")
+expect_false(any(ds$scores$is_in_sample),
+             info = "no boot: donor scores are in-sample predictions")
+expect_equal(sum(is.na(ds$out)), 0L)
+
+## several incomplete variables: out-of-bag in every sweep, for every variable
+ds <- donor_scores(d, method = "ranger", nseq = 3, eps = 0, m = 1,
+                   uncert = "pmm", boot = FALSE, seed = 1)
+expect_equal(nrow(ds$scores), 9L, info = "no boot: 3 sweeps x 3 variables")
+expect_true(all(ds$scores$n_scores == n_obs[ds$scores$var]),
+            info = "no boot: donor scores != observed-target rows")
+expect_true(all(ds$scores$is_oob),
+            info = "no boot: a sweep fell back to in-sample donor scores")
+
+## with a bootstrap refit the donors are predicted by the refitted forest
+ds <- donor_scores(h, method = "ranger", nseq = 2, eps = 0, m = 1,
+                   uncert = "pmm", boot = TRUE, seed = 1)
+expect_true(all(ds$scores$n_scores == 160L),
+            info = "boot: one donor score per observed row")
+expect_false(any(ds$scores$is_oob),
+             info = "boot: donor scores are out-of-bag predictions")
