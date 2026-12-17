@@ -54,7 +54,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="page-header" data-toc-text="7.5.1" id="vim-751">VIM 7.5.1<a class="anchor" aria-label="anchor" href="#vim-751"></a></h2>
+<h2 class="page-header" data-toc-text="7.5.1" id="vim-751">VIM 7.5.1<small>2026-12-10</small><a class="anchor" aria-label="anchor" href="#vim-751"></a></h2>
 <div class="section level3">
 <h3 id="changes-7-5-1">Changes<a class="anchor" aria-label="anchor" href="#changes-7-5-1"></a></h3>
 <ul><li>
@@ -68,6 +68,8 @@
 <li>
 <em>PMM donors without bootstrap.</em> With <code>uncert = "pmm"</code> or <code>"midastouch"</code>, a <code>"ranger"</code> model and <code>boot = FALSE</code>, the donors are scored by the forest’s out-of-bag predictions. This needs a forest that was trained on exactly the observed rows, which the two defects above prevented in almost every sweep; the donors then got in-sample predictions, without a message. The out-of-bag scores are used throughout now. This changes the imputed values of that configuration: the donor draws are wider than before. The default for <code>m &gt; 1</code> (<code>boot = TRUE</code>) scores its donors with the bootstrap refit and is not affected by this point. New test <code>test_vimpute_training_rows.R</code>.</li>
 </ul></li>
+<li>
+<strong>VIM 7.5.1 fixes issue <a href="https://github.com/statistikat/VIM/issues/117" class="external-link">#117</a>, which could cause <code><a href="../reference/kNN.html">kNN()</a></code> and <code><a href="../reference/gowerD.html">gowerD()</a></code> to silently return incorrect results on large datasets.</strong> In GCC builds with OpenMP from the 7.2.0 Git tag and CRAN releases 7.3.0 and 7.3.1, the loop counter could wrap at 2^32 pairs (e.g., 65,536 donors times 65,536 recipients). Uncomputed distances stayed at zero, so unrelated recipients could receive the same donors. Using one thread did not prevent the overflow. VIM now searches donors separately for each recipient and uses 64-bit counters for full distance matrices on 64-bit R. If a run reached this limit for any target variable, rerun it with VIM 7.5.1 or later.</li>
 <li>Fixed shared categorical encoding in <code><a href="../reference/gowerD.html">gowerD()</a></code> (<a href="https://github.com/statistikat/VIM/issues/111" class="external-link">#111</a>), skipped-target option alignment in <code><a href="../reference/kNN.html">kNN()</a></code> (<a href="https://github.com/statistikat/VIM/issues/113" class="external-link">#113</a>), and mixed-constant alignment, including RF-added predictors (<a href="https://github.com/statistikat/VIM/issues/114" class="external-link">#114</a>).</li>
 <li>
 <code><a href="../reference/kNN.html">kNN()</a></code> and Gower neighbour selection reject invalid counts. When the requested count exceeds a nonempty donor pool, they warn and repeat the first eligible donor to fill the remaining slots (<a href="https://github.com/statistikat/VIM/issues/112" class="external-link">#112</a>).</li>
