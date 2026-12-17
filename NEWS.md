@@ -34,6 +34,15 @@
     configuration: the donor draws are wider than before. The default for `m > 1`
     (`boot = TRUE`) scores its donors with the bootstrap refit and is not affected by this point.
   New test `test_vimpute_training_rows.R`.
+- **VIM 7.5.1 fixes issue #117, which could cause `kNN()` and `gowerD()` to
+  silently return incorrect results on large datasets.** In GCC builds with
+  OpenMP from the 7.2.0 Git tag and CRAN releases 7.3.0 and 7.3.1, the loop
+  counter could wrap at 2^32 pairs (e.g., 65,536 donors times 65,536 recipients).
+  Uncomputed distances stayed at zero, so unrelated recipients could receive
+  the same donors. Using one thread did not prevent the overflow.
+  VIM now searches donors separately for each recipient and uses 64-bit
+  counters for full distance matrices on 64-bit R. If a run reached this
+  limit for any target variable, rerun it with VIM 7.5.1 or later.
 - Fixed shared categorical encoding in `gowerD()` (#111), skipped-target option
   alignment in `kNN()` (#113), and mixed-constant alignment, including RF-added
   predictors (#114).
