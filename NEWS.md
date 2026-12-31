@@ -1,5 +1,11 @@
 # VIM (development version)
 
+- `colic$lesion_type1` now keeps all 56 occurrences of the UCI code `00000`
+  as a factor level. Earlier versions treated them as missing. The meaning
+  of the code is uncertain.
+- `colic$mucous_membranes_group` now groups the 20 dark cyanotic cases
+  previously labelled `serios` with the 41 pale cyanotic cases under
+  `serious`. The factor now has four levels.
 - `colic$age` now preserves the 24 occurrences of UCI code 9 as the factor
   level `unresolved_9` (#119). Its meaning is unknown. Earlier versions stored
   these values as `NA`, so missingness summaries and imputations can change.
