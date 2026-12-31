@@ -133,6 +133,17 @@ NULL
 #' 7.5.1 stored all 24 occurrences of 9 as `NA`. Preserving them as
 #' `unresolved_9` prevents imputation methods from filling in these ages by default.
 #'
+#' The training file contains no `?` missing-value markers in the three
+#' lesion fields. VIM versions through 7.5.1 stored the 56 occurrences of
+#' `00000` in `lesion_type1` as `NA`. VIM now retains the code as a factor
+#' level. The original notes mention zero as a missing-value marker, while
+#' the codebook defines `00` as no lesion site. The meaning of the full
+#' code `00000` is uncertain. Use `surgical_lesion` to identify surgical cases.
+#'
+#' The observed `protein` values fall into two ranges, 3.3 to 13 (188 cases)
+#' and 46 to 89 (79 cases). These may reflect different units. VIM preserves
+#' the original values without rescaling them.
+#'
 #' @name colic
 #' @docType data
 #' @source <https://archive.ics.uci.edu/dataset/47/horse+colic>
@@ -149,10 +160,13 @@ NULL
 #' \item{temp_rectal}{rectal temperature}
 #' \item{pulse}{heart rate in beats per minute}
 #' \item{respiratory_rate}{a normal rate is between 8 and 10}
-#' \item{temp_extreme}{temperature of extremities}
+#' \item{temp_extreme}{Temperature of the extremities. UCI codes 1 to 4
+#' correspond to normal, warm, cool and cold, respectively.}
 #' \item{pulse_peripheral}{factor with four categories}
-#' \item{capillayr_refill_time}{a clinical judgement. The longer the refill, the poorer the circulation. Possible values are
-#' 1 = < 3 seconds and 2 = >= 3 seconds}
+#' \item{capillayr_refill_time}{Capillary refill time. Code 1 means less than
+#' 3 seconds and code 2 means at least 3 seconds. Two records have code 3,
+#' which the UCI codebook does not define. The column name retains its
+#' historical misspelling for compatibility.}
 #' \item{pain}{a subjective judgement of the horse's pain level }
 #' \item{peristalsis}{an indication of the activity in the horse's gut.
 #' As the gut becomes more distended or the horse becomes more toxic, the activity decreases }
@@ -170,20 +184,27 @@ NULL
 #' 4 = distended small intestine, 5 = distended large intestine }
 #' \item{cell_volume }{packed cell volume. normal range is 30 to 50.
 #' The level rises as the circulation becomes compromised or as the animal becomes dehydrated. }
-#' \item{protein}{total protein. Normal values lie in the 6-7.5 (gms/dL) range. The higher the value the greater the dehydration }
+#' \item{protein}{Total protein. See Details for a possible difference in units.}
 #' \item{abdominocentesis_appearance}{Abdominocentesis appearance.
 #' A needle is put in the horse's abdomen and fluid is obtained from the abdominal cavity }
 #' \item{abdomcentesis_protein}{abdomcentesis total protein.
 #' The higher the level of protein the more likely it is to have a compromised gut. Values are in gms/dL }
 #' \item{outcome}{What eventually happened to the horse? }
 #' \item{surgical_lesion}{retrospectively, was the problem (lesion) surgical?}
-#' \item{lesion_type1}{type of lesion }
-#' \item{lesion_type2}{type of lesion }
-#' \item{lesion_type3}{type of lesion }
-#' \item{cp_data}{}
-#' \item{temp_extreme_ordered}{temperature of extremities (ordered)}
-#' \item{mucous_membranes_col}{mucous membranes. A subjective measurement of colour }
-#' \item{mucous_membranes_group}{different recodings of mucous membrances}
+#' \item{lesion_type1}{First lesion code, stored as a factor. Nonzero codes
+#' omit leading zeros. See Details for the level \code{00000}.}
+#' \item{lesion_type2}{Second lesion code, stored as an integer including zero.}
+#' \item{lesion_type3}{Third lesion code, stored as an integer including zero.}
+#' \item{cp_data}{Whether pathology data were available for the case
+#' (\code{yes} or \code{no}). The training file omits the pathology data themselves.}
+#' \item{temp_extreme_ordered}{Ordered factor with the UCI numbering
+#' reversed, from 1 (cold) through 2 (cool) and 3 (warm) to 4 (normal).}
+#' \item{temp_extreme_num}{Numeric version of \code{temp_extreme_ordered},
+#' equal to 5 minus the UCI temperature code.}
+#' \item{mucous_membranes_col}{Colour of the mucous membranes.}
+#' \item{mucous_membranes_group}{Grouping of mucous membrane colours.
+#' Normal and bright pink map to \code{normal}, pale pink to \code{shock},
+#' pale and dark cyanotic to \code{serious}, and bright red to \code{septic}.}
 #' }
 #' @examples
 #'
