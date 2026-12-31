@@ -83,14 +83,17 @@ for predicting whether a horse's lesion required surgery.</p>
 <dd><p>a normal rate is between 8 and 10</p></dd>
 
 <dt>temp_extreme</dt>
-<dd><p>temperature of extremities</p></dd>
+<dd><p>Temperature of the extremities. UCI codes 1 to 4
+correspond to normal, warm, cool and cold, respectively.</p></dd>
 
 <dt>pulse_peripheral</dt>
 <dd><p>factor with four categories</p></dd>
 
 <dt>capillayr_refill_time</dt>
-<dd><p>a clinical judgement. The longer the refill, the poorer the circulation. Possible values are
-1 = &lt; 3 seconds and 2 = &gt;= 3 seconds</p></dd>
+<dd><p>Capillary refill time. Code 1 means less than
+3 seconds and code 2 means at least 3 seconds. Two records have code 3,
+which the UCI codebook does not define. The column name retains its
+historical misspelling for compatibility.</p></dd>
 
 <dt>pain</dt>
 <dd><p>a subjective judgement of the horse's pain level</p></dd>
@@ -128,7 +131,7 @@ Normal values are in the 3 to 4 range</p></dd>
 The level rises as the circulation becomes compromised or as the animal becomes dehydrated.</p></dd>
 
 <dt>protein</dt>
-<dd><p>total protein. Normal values lie in the 6-7.5 (gms/dL) range. The higher the value the greater the dehydration</p></dd>
+<dd><p>Total protein. See Details for a possible difference in units.</p></dd>
 
 <dt>abdominocentesis_appearance</dt>
 <dd><p>Abdominocentesis appearance.
@@ -145,25 +148,34 @@ The higher the level of protein the more likely it is to have a compromised gut.
 <dd><p>retrospectively, was the problem (lesion) surgical?</p></dd>
 
 <dt>lesion_type1</dt>
-<dd><p>type of lesion</p></dd>
+<dd><p>First lesion code, stored as a factor. Nonzero codes
+omit leading zeros. See Details for the level <code>00000</code>.</p></dd>
 
 <dt>lesion_type2</dt>
-<dd><p>type of lesion</p></dd>
+<dd><p>Second lesion code, stored as an integer including zero.</p></dd>
 
 <dt>lesion_type3</dt>
-<dd><p>type of lesion</p></dd>
+<dd><p>Third lesion code, stored as an integer including zero.</p></dd>
 
 <dt>cp_data</dt>
-<dd></dd>
+<dd><p>Whether pathology data were available for the case
+(<code>yes</code> or <code>no</code>). The training file omits the pathology data themselves.</p></dd>
 
 <dt>temp_extreme_ordered</dt>
-<dd><p>temperature of extremities (ordered)</p></dd>
+<dd><p>Ordered factor with the UCI numbering
+reversed, from 1 (cold) through 2 (cool) and 3 (warm) to 4 (normal).</p></dd>
+
+<dt>temp_extreme_num</dt>
+<dd><p>Numeric version of <code>temp_extreme_ordered</code>,
+equal to 5 minus the UCI temperature code.</p></dd>
 
 <dt>mucous_membranes_col</dt>
-<dd><p>mucous membranes. A subjective measurement of colour</p></dd>
+<dd><p>Colour of the mucous membranes.</p></dd>
 
 <dt>mucous_membranes_group</dt>
-<dd><p>different recodings of mucous membrances</p></dd>
+<dd><p>Grouping of mucous membrane colours.
+Normal and bright pink map to <code>normal</code>, pale pink to <code>shock</code>,
+pale and dark cyanotic to <code>serious</code>, and bright red to <code>septic</code>.</p></dd>
 
 
 </dl></div>
@@ -181,6 +193,15 @@ six months). The training file contains only codes 1 and 9, with no missing
 age markers. The meaning of 9 is unknown. VIM versions up to and including
 7.5.1 stored all 24 occurrences of 9 as <code>NA</code>. Preserving them as
 <code>unresolved_9</code> prevents imputation methods from filling in these ages by default.</p>
+<p>The training file contains no <code>?</code> missing-value markers in the three
+lesion fields. VIM versions through 7.5.1 stored the 56 occurrences of
+<code>00000</code> in <code>lesion_type1</code> as <code>NA</code>. VIM now retains the code as a factor
+level. The original notes mention zero as a missing-value marker, while
+the codebook defines <code>00</code> as no lesion site. The meaning of the full
+code <code>00000</code> is uncertain. Use <code>surgical_lesion</code> to identify surgical cases.</p>
+<p>The observed <code>protein</code> values fall into two ranges, 3.3 to 13 (188 cases)
+and 46 to 89 (79 cases). These may reflect different units. VIM preserves
+the original values without rescaling them.</p>
     </div>
 
     <div id="ref-examples">

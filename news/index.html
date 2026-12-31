@@ -56,6 +56,10 @@
     <div class="section level2">
 <h2 class="page-header" data-toc-text="development version" id="vim-development-version">VIM (development version)<a class="anchor" aria-label="anchor" href="#vim-development-version"></a></h2>
 <ul><li>
+<code>colic$lesion_type1</code> now keeps all 56 occurrences of the UCI code <code>00000</code> as a factor level. Earlier versions treated them as missing. The meaning of the code is uncertain.</li>
+<li>
+<code>colic$mucous_membranes_group</code> now groups the 20 dark cyanotic cases previously labelled <code>serios</code> with the 41 pale cyanotic cases under <code>serious</code>. The factor now has four levels.</li>
+<li>
 <code>colic$age</code> now preserves the 24 occurrences of UCI code 9 as the factor level <code>unresolved_9</code> (<a href="https://github.com/statistikat/VIM/issues/119" class="external-link">#119</a>). Its meaning is unknown. Earlier versions stored these values as <code>NA</code>, so missingness summaries and imputations can change.</li>
 </ul></div>
     <div class="section level2">
