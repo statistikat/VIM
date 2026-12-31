@@ -1,3 +1,9 @@
+# VIM (development version)
+
+- `colic$age` now preserves the 24 occurrences of UCI code 9 as the factor
+  level `unresolved_9` (#119). Its meaning is unknown. Earlier versions stored
+  these values as `NA`, so missingness summaries and imputations can change.
+
 # VIM 7.5.1
 
 ## Changes
