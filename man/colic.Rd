@@ -8,7 +8,8 @@
 A training data frame with 300 observations on the following 31 variables.
 \describe{
 \item{surgery}{yes or no}
-\item{age}{1 equals an adult horse, 2 is a horse younger than 6 months}
+\item{age}{Factor with levels \code{adult} (source code 1) and
+\code{unresolved_9} (undocumented source code 9).}
 \item{hospitalID}{ID}
 \item{temp_rectal}{rectal temperature}
 \item{pulse}{heart rate in beats per minute}
@@ -51,17 +52,21 @@ The higher the level of protein the more likely it is to have a compromised gut.
 }
 }
 \source{
-\url{https://archive.ics.uci.edu/ml/datasets/Horse+Colic}
+\url{https://archive.ics.uci.edu/dataset/47/horse+colic}
 Creators: Mary McLeish & Matt Cecile, Department of Computer Science, University of Guelph,
 Guelph, Ontario, Canada N1G 2W1
 Donor: Will Taylor
 }
 \description{
-This is a modified version of the original training data set
-taken from the UCI repository, see reference.
-The modifications are only related to having appropriate levels for factor variables.
-This data set is about horse diseases where the task is to determine,
-if the lesion of the horse was surgical or not.
+A modified version of the UCI Horse Colic training data set
+for predicting whether a horse's lesion required surgery.
+}
+\details{
+The UCI codebook defines age codes 1 (adult) and 2 (younger than
+six months). The training file contains only codes 1 and 9, with no missing
+age markers. The meaning of 9 is unknown. VIM versions up to and including
+7.5.1 stored all 24 occurrences of 9 as \code{NA}. Preserving them as
+\code{unresolved_9} prevents imputation methods from filling in these ages by default.
 }
 \examples{
 
