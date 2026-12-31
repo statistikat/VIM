@@ -173,6 +173,7 @@ register_vimpute_method <- function(name,
     supports_formula = supports_formula, fallback = fallback,
     validate = validate, builtin = FALSE
   )
+  if (name %in% names(.vim_adapter_tasks)) stop("Reserved prediction method: ", name)
   existing <- get_vimpute_method(name)
   if (!is.null(existing)) {
     if (existing$builtin) {
